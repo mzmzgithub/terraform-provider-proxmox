@@ -17,7 +17,7 @@ ability to merge PRs and respond to issues.
 1. Fork and clone the repository.
 2. Create a feature branch.
 3. Implement your changes.
-4. Run `make test` and `make lint`.
+4. Run `make test` and `make lint` (and `make lint-md` if you changed Markdown).
 5. Commit with `git commit -s` (signs off on DCO).
 6. Open a PR against `main`.
 
@@ -347,6 +347,17 @@ We expect all code contributions to follow these guidelines:
 1. Code must pass linting with `golangci-lint`
    - Run `make lint` to format and lint your code (includes formatting via `golangci-lint fmt`).
    - The project uses `.golangci.yml` for linting configuration.
+2. Markdown must pass `prettier` and `markdownlint-cli2`
+   - Run `make lint-md` to check all Markdown files. CI runs the same check when a PR changes Markdown.
+     It needs Node.js (`npx`), which the devcontainer does not include.
+   - To fix a file, run `npx --yes prettier --write "file.md"` and then `npx --yes markdownlint-cli2 --fix "file.md"`.
+     Some rules have no automatic fix, so edit those by hand.
+   - The configuration lives in `.prettierrc` / `.prettierignore` and `.markdownlint.json` / `.markdownlintignore`.
+     Generated docs under `docs/resources/` and `docs/data-sources/` are excluded.
+   - To check staged Markdown and Go files on every commit, enable the bundled pre-commit hook with
+     `git config core.hooksPath .githooks`. This replaces any hooks in `.git/hooks/`. For Go files the hook runs
+     `make lint`, which may install golangci-lint. It re-stages each Markdown file after formatting it, so stage whole
+     files rather than partial hunks. Skip the hook for one commit with `git commit --no-verify`.
 
 ## Commit message conventions
 

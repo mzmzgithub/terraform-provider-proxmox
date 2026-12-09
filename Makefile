@@ -4,6 +4,8 @@ TERRAFORM_PLUGIN_EXTENSION=
 VERSION=0.125.1# x-release-please-version
 
 GOLANGCI_LINT_VERSION=2.15.0# renovate: depName=golangci/golangci-lint datasource=github-releases
+PRETTIER_VERSION=3.10.2# renovate: depName=prettier datasource=npm
+MARKDOWNLINT_CLI2_VERSION=0.24.2# renovate: depName=markdownlint-cli2 datasource=npm
 
 # check if opentofu is installed and use it if it is,
 # otherwise use terraform
@@ -114,6 +116,13 @@ lint: ensure-golangci-lint
 	# NOTE: This target is for local runs only. For linting in CI see .github/workflows/golangci-lint.yml
 	golangci-lint fmt
 	golangci-lint run --fix
+
+.PHONY: lint-md
+lint-md:
+	@# markdownlint-cli2 does not read .markdownlintignore, so its patterns are applied as git pathspec exclusions.
+	@MD_FILES=$$(git ls-files -- '*.md' $$(sed -e '/^#/d' -e '/^$$/d' -e 's/^/:!/' .markdownlintignore)); \
+	npx --yes prettier@$(PRETTIER_VERSION) --check $$(git ls-files -- '*.md') && \
+	npx --yes markdownlint-cli2@$(MARKDOWNLINT_CLI2_VERSION) $$MD_FILES
 
 .PHONY: ensure-golangci-lint
  ensure-golangci-lint:
