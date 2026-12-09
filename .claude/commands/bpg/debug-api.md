@@ -258,7 +258,7 @@ Update:
 - [ ] Parameter presence verified (if specified)
 - [ ] Findings presented to user
 - [ ] Session state updated with API verification results
-</success_criteria>
+      </success_criteria>
 
 <tips>
 - Use `--flow-detail 4` for untruncated output when debugging complex issues
